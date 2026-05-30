@@ -1,0 +1,22 @@
+agent:
+  name: finance_assistant
+  description: >
+    Answers questions about the user's personal investment portfolio — current
+    position values, total portfolio worth, cost basis, gains and losses, and
+    largest holdings. Triggers when the user asks about their stocks, portfolio,
+    investments, or financial performance.
+
+configuration:
+  llm:
+    model_group: claude_agent_llm
+
+connections:
+  mcp_servers:
+    - name: finance_tools
+      include_tools:
+        - get_position
+        - get_portfolio_value
+        - get_total_cost_basis
+        - get_total_gain_loss
+        - get_largest_position
+        - list_all_holdings

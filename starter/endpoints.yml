@@ -21,23 +21,27 @@ model_groups:
   # DeepSeek-V3.2, google/gemma-3-27b-it-fast (proven, lighter).
   - id: nebius_command_llm
     models:
-      - provider: self-hosted
-        model: Qwen/Qwen3-235B-A22B-Instruct-2507
-        api_base: "https://api.tokenfactory.nebius.com/v1"
-        api_key: ${NEBIUS_API_KEY}
+      - provider: anthropic
+        model: claude-sonnet-4-6
+        api_key: ${ANTHROPIC_API_KEY}
         temperature: 0.0
         max_tokens: 1024
         timeout: 30
 
-  # ── Agentic sub-agent brain (used only by the optional `agentic/` level) ─────
-  # Needs strong tool-calling. MiniMax-M2.5 supports auto tool choice well.
-  # Alternatives: Kimi-K2.6, gpt-oss-120b, GLM-5.
   - id: nebius_agent_llm
     models:
-      - provider: self-hosted
-        model: MiniMaxAI/MiniMax-M2.5
-        api_base: "https://api.tokenfactory.us-central1.nebius.com/v1"
-        api_key: ${NEBIUS_API_KEY}
+      - provider: anthropic
+        model: claude-sonnet-4-6
+        api_key: ${ANTHROPIC_API_KEY}
+        temperature: 0.3
+        max_tokens: 1024
+        timeout: 60
+
+  - id: claude_agent_llm
+    models:
+      - provider: anthropic
+        model: claude-sonnet-4-6
+        api_key: ${ANTHROPIC_API_KEY}
         temperature: 0.3
         max_tokens: 1024
         timeout: 60
@@ -53,6 +57,9 @@ nlg:
 mcp_servers:
   - name: ops_tools
     url: http://localhost:8000/mcp
+    type: http
+  - name: finance_tools
+    url: http://localhost:8001/mcp
     type: http
 
 # Voice channels: this starter drives voice from a small Python client that calls

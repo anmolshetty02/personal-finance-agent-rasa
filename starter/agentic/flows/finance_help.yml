@@ -1,0 +1,9 @@
+flows:
+  finance_help:
+    description: >
+      Answer questions about the user's personal investment portfolio, including
+      stock positions, total value, cost basis, gains and losses, and largest
+      holdings. Triggers when the user asks about their stocks, investments,
+      portfolio performance, or how much something is worth.
+    steps:
+      - call: finance_assistant
