@@ -135,3 +135,14 @@ clean: ## Remove models, caches, generated audio
 	rm -rf .rasa models results voice/audio
 	find . -name "__pycache__" -type d -exec rm -rf {} + 2>/dev/null || true
 	@echo "$(GREEN)✓ Clean.$(RESET)"
+
+.PHONY: run-web
+run-web: ## Tab 5: web frontend + voice UI on :8080
+	@echo "$(MAGENTA)Web UI on http://localhost:8080 ...$(RESET)"
+	$(PYTHON) -m voice.web_server
+
+.PHONY: install-finance
+install-finance: check-uv ## Install finance deps (yfinance, pandas, alpaca)
+	$(UV) pip install -e ".[voice,mcp]"
+	$(UV) pip install yfinance pandas alpaca-trade-api
+	@echo "$(GREEN)✓ Finance deps installed.$(RESET)"

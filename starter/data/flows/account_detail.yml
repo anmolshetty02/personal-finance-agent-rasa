@@ -1,0 +1,20 @@
+flows:
+  account_detail:
+    description: >
+      Show the value, holdings, and P&L for a single brokerage account.
+      Triggers for: "how is my EU account doing", "show my US portfolio",
+      "what's in my crypto account", "Asia account performance", "IB EU holdings".
+    steps:
+      - collect: account_name
+        description: "Which account to look up: US, EU, Asia, or Crypto."
+      - action: action_account_detail
+        next:
+          - if: slots.account_found
+            then:
+              - action: utter_account_detail
+                next: wrap_up
+          - else:
+              - action: utter_account_not_found
+                next: wrap_up
+      - id: wrap_up
+        action: utter_can_do_something_else

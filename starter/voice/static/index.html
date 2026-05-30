@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Finance Coworker</title>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#09090f;--surface:#111118;--surface2:#18181f;--border:#1f1f2e;
+      --accent:#6c3aff;--accent2:#8b5cf6;--green:#22c55e;--red:#ef4444;
+      --text:#e2e2f0;--muted:#5a5a80;--dim:#30304a;
+    }
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+    /* ── LOGIN ── */
+    #login-screen{flex:1;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#1a0a3a 0%,var(--bg) 70%)}
+    .login-card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:40px 36px;width:100%;max-width:420px;box-shadow:0 24px 80px #6c3aff18}
+    .login-logo{text-align:center;font-size:40px;margin-bottom:12px}
+    .login-title{text-align:center;font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+    .login-sub{text-align:center;font-size:13px;color:var(--muted);margin-bottom:28px}
+    .field label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+    .field input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:11px 14px;color:var(--text);font-size:14px;outline:none;transition:border-color .2s;margin-bottom:14px}
+    .field input:focus{border-color:var(--accent)}
+    .login-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;border-radius:12px;padding:13px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-top:4px;transition:filter .2s}
+    .login-btn:hover{filter:brightness(1.12)}
+    .login-btn:disabled{opacity:.45;cursor:default;filter:none}
+    .login-err{color:var(--red);font-size:13px;text-align:center;margin-top:10px;min-height:18px}
+    .quick-login{margin-top:22px;padding-top:18px;border-top:1px solid var(--border)}
+    .quick-login p{font-size:12px;color:var(--dim);text-align:center;margin-bottom:10px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+    .chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .18s}
+    .chip:hover{border-color:var(--accent);color:var(--text)}
+
+    /* ── APP SHELL ── */
+    #app{flex:1;display:none;flex-direction:row;overflow:hidden}
+
+    /* ── SIDEBAR ── */
+    #sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+    #sidebar-top{padding:12px;border-bottom:1px solid var(--border);flex-shrink:0}
+    #sidebar-brand{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+    #new-chat-btn{width:100%;background:transparent;border:1px solid var(--border);border-radius:10px;padding:8px 12px;color:var(--muted);font-size:13px;cursor:pointer;text-align:left;transition:all .18s;display:flex;align-items:center;gap:6px}
+    #new-chat-btn:hover{border-color:var(--accent);color:var(--text);background:var(--surface2)}
+    #conv-list{flex:1;overflow-y:auto;padding:6px}
+    #conv-list::-webkit-scrollbar{width:3px}
+    #conv-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+    .conv-item{padding:8px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px;transition:all .15s;display:flex;align-items:center;gap:6px;border:1px solid transparent}
+    .conv-item:hover{background:var(--surface2)}
+    .conv-item.active{background:var(--surface2);border-color:var(--border)}
+    .conv-item-text{flex:1;min-width:0}
+    .conv-title{font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .conv-time{font-size:10px;color:var(--muted);margin-top:2px}
+    .conv-del{background:transparent;border:none;color:var(--dim);font-size:11px;cursor:pointer;padding:2px 4px;border-radius:4px;opacity:0;transition:opacity .15s;flex-shrink:0}
+    .conv-item:hover .conv-del{opacity:1}
+    .conv-del:hover{color:var(--red)}
+    #sidebar-footer{padding:10px 12px;border-top:1px solid var(--border);flex-shrink:0}
+    .mem-badge{font-size:11px;color:var(--dim);display:flex;align-items:center;gap:5px}
+
+    /* ── MAIN CONTENT ── */
+    #main-content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+    /* ── HEADER ── */
+    header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+    .h-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+    .h-info h1{font-size:14px;font-weight:600;color:#fff;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .h-info p{font-size:11px;color:var(--muted)}
+    .h-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+    .mode-toggle{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px}
+    .mode-btn{padding:5px 14px;border-radius:16px;font-size:12px;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all .18s}
+    .mode-btn.active{background:var(--accent);color:#fff}
+    .user-pill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--muted)}
+    .logout-btn{background:transparent;border:1px solid var(--border);border-radius:8px;padding:5px 10px;color:var(--muted);font-size:12px;cursor:pointer;transition:all .18s}
+    .logout-btn:hover{border-color:var(--red);color:var(--red)}
+
+    /* ── CHAT PANEL ── */
+    #chat-panel{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    #messages{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+    #messages::-webkit-scrollbar{width:3px}
+    #messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+    .row{display:flex;align-items:flex-end;gap:8px;animation:fadeUp .2s ease}
+    .row.user{flex-direction:row-reverse}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .av{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+    .row.bot .av{background:var(--surface2)}
+    .row.user .av{background:#3b1fa8}
+    .bubble{max-width:68%;padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.55}
+    .row.bot .bubble{background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:4px}
+    .row.user .bubble{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-bottom-right-radius:4px}
+    .row.sys{justify-content:center}
+    .row.sys .bubble{background:transparent;border:none;color:var(--dim);font-size:12px;max-width:100%;text-align:center}
+    .dots{display:flex;gap:4px;align-items:center;padding:3px 0}
+    .dots span{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:dot 1.3s ease-in-out infinite}
+    .dots span:nth-child(2){animation-delay:.15s}
+    .dots span:nth-child(3){animation-delay:.3s}
+    @keyframes dot{0%,60%,100%{transform:translateY(0);opacity:.6}30%{transform:translateY(-5px);opacity:1}}
+
+    /* ── CONFIRMATION BUTTONS ── */
+    .confirm-row{display:flex;gap:8px;margin-top:6px}
+    .confirm-btn{padding:7px 20px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .18s}
+    .confirm-yes{background:var(--green);color:#fff}
+    .confirm-yes:hover{filter:brightness(1.1)}
+    .confirm-no{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+    .confirm-no:hover{border-color:var(--red);color:var(--red)}
+
+    /* ── STATUS BAR ── */
+    #status-bar{height:20px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--dim);flex-shrink:0}
+    #status-bar.on{color:var(--accent2)}
+
+    /* ── FOOTER ── */
+    footer{padding:10px 14px 14px;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0}
+    .text-row{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:28px;padding:5px 5px 5px 14px;transition:border-color .2s}
+    .text-row:focus-within{border-color:var(--accent)}
+    #msg-input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:14px}
+    #msg-input::placeholder{color:var(--dim)}
+    .icon-btn{width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;flex-shrink:0}
+    #send-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+    #send-btn:hover{filter:brightness(1.15)}
+    #send-btn:disabled{opacity:.35;cursor:default;filter:none}
+
+    /* VOICE mode */
+    #voice-panel{display:none;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+    #mic-main{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;transition:all .25s;box-shadow:0 0 0 0 rgba(108,58,255,.4)}
+    #mic-main.listening{animation:mic-pulse 1.2s ease-in-out infinite;box-shadow:0 0 0 12px rgba(108,58,255,.15)}
+    #mic-main.processing{background:linear-gradient(135deg,#1e3a5f,#2563eb)}
+    #mic-main.speaking{background:linear-gradient(135deg,#14532d,#16a34a)}
+    @keyframes mic-pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,58,255,.5)}50%{box-shadow:0 0 0 16px rgba(108,58,255,0)}}
+    .voice-hint{font-size:12px;color:var(--muted)}
+    .voice-transcript{font-size:13px;color:var(--text);text-align:center;max-width:300px;min-height:18px}
+    #vad-bar{width:200px;height:4px;background:var(--border);border-radius:4px;overflow:hidden;display:none}
+    #vad-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .08s}
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">📈</div>
+    <div class="login-title">Finance Coworker</div>
+    <div class="login-sub" id="login-sub">AI-powered portfolio assistant</div>
+    <div class="field" id="name-field" style="display:none">
+      <label>Display Name</label>
+      <input id="ln" type="text" placeholder="Your name" autocomplete="name"/>
+    </div>
+    <div class="field">
+      <label>Username</label>
+      <input id="lu" type="text" placeholder="e.g. alice" autocomplete="username"/>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="lp" type="password" placeholder="••••••••" autocomplete="current-password"/>
+    </div>
+    <button class="login-btn" id="login-btn">Sign In</button>
+    <div id="signup-hint" style="display:none;margin-top:10px;text-align:center">
+      <span style="font-size:13px;color:var(--muted)">No account? </span>
+      <button id="signup-switch" style="background:none;border:none;color:var(--accent2);font-size:13px;cursor:pointer;text-decoration:underline">Create one</button>
+    </div>
+    <div style="text-align:center;margin-top:8px">
+      <button id="mode-switch" style="background:none;border:none;color:var(--dim);font-size:12px;cursor:pointer">New here? Create an account</button>
+    </div>
+    <div class="login-err" id="login-err"></div>
+    <div class="quick-login" id="demo-section">
+      <p>Demo accounts — click to sign in instantly</p>
+      <div class="chips">
+        <div class="chip" data-u="alice"  data-p="alice123">🧑‍💻 Alice · Tech</div>
+        <div class="chip" data-u="bob"    data-p="bob123">🌍 Bob · Global</div>
+        <div class="chip" data-u="carlos" data-p="carlos123">₿ Carlos · Crypto</div>
+        <div class="chip" data-u="diana"  data-p="diana123">⚖️ Diana · Balanced</div>
+        <div class="chip" data-u="erik"   data-p="erik123">🌏 Erik · Asia</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── ALPACA CONNECT MODAL ── -->
+<div id="alpaca-modal" style="display:none;position:fixed;inset:0;background:#000a;z-index:100;align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px;width:100%;max-width:420px;box-shadow:0 24px 80px #0008">
+    <div style="font-size:32px;text-align:center;margin-bottom:10px">🔗</div>
+    <div style="font-size:18px;font-weight:700;color:#fff;text-align:center;margin-bottom:6px">Connect your Alpaca account</div>
+    <div style="font-size:13px;color:var(--muted);text-align:center;margin-bottom:24px">
+      Your paper trading account. Get keys at <a href="https://app.alpaca.markets/paper/overview" target="_blank" style="color:var(--accent2)">app.alpaca.markets</a> → API Keys
+    </div>
+    <div class="field">
+      <label>API Key ID</label>
+      <input id="alp-key" type="text" placeholder="PKXXXXXXXXXXXXXXXX" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:14px;outline:none;width:100%;margin-bottom:12px"/>
+    </div>
+    <div class="field">
+      <label>Secret Key</label>
+      <input id="alp-secret" type="password" placeholder="••••••••••••••••••••" style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-size:14px;outline:none;width:100%;margin-bottom:4px"/>
+    </div>
+    <div style="font-size:11px;color:var(--dim);margin-bottom:16px">Use your Paper Trading keys — not live trading keys.</div>
+    <button id="alp-connect-btn" class="login-btn">Connect Alpaca</button>
+    <div id="alp-err" style="color:var(--red);font-size:13px;text-align:center;margin-top:10px;min-height:18px"></div>
+    <button onclick="skipAlpaca()" style="display:block;width:100%;background:transparent;border:none;color:var(--dim);font-size:13px;margin-top:12px;cursor:pointer;padding:4px">Skip for now (use shared demo account)</button>
+  </div>
+</div>
+
+<!-- ── APP ── -->
+<div id="app">
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <div id="sidebar-top">
+      <div id="sidebar-brand">Conversations</div>
+      <button id="new-chat-btn" onclick="newChat()">＋ New Chat</button>
+    </div>
+    <div id="conv-list"></div>
+    <div id="sidebar-footer">
+      <div class="mem-badge" id="mem-badge">🧠 0 memories</div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div id="main-content">
+    <header>
+      <div class="h-logo">📈</div>
+      <div class="h-info">
+        <h1 id="h-conv-title">Finance Coworker</h1>
+        <p id="h-role">AI Portfolio Assistant</p>
+      </div>
+      <div class="h-right">
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="mode-chat" onclick="setMode('chat')">💬 Chat</button>
+          <button class="mode-btn"        id="mode-voice" onclick="setMode('voice')">🎙️ Voice</button>
+        </div>
+        <div class="user-pill" id="h-user">—</div>
+        <button class="logout-btn" onclick="logout()">Sign out</button>
+      </div>
+    </header>
+
+    <div id="chat-panel">
+      <div id="messages"></div>
+      <div id="status-bar"></div>
+      <footer>
+        <div class="text-row" id="text-row">
+          <input id="msg-input" type="text" placeholder='Try: "What&apos;s my portfolio worth?" or "Buy 5 AAPL"' autocomplete="off"/>
+          <button class="icon-btn" id="send-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
+        <div id="voice-panel">
+          <div id="vad-bar"><div id="vad-fill"></div></div>
+          <button id="mic-main">🎙️</button>
+          <div class="voice-transcript" id="vad-transcript"></div>
+          <div class="voice-hint" id="voice-hint">Tap to speak</div>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let token = null, currentUser = null, sessionId = null;
+let currentConvId = null;
+let convCache = [];
+let currentMode = 'chat';
+let mediaRecorder = null, audioChunks = [], isRecording = false;
+let audioCtx = null, analyser = null, vadInterval = null;
+let currentAudio = null;
+
+const $ = id => document.getElementById(id);
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function timeAgo(iso) {
+  if (!iso) return '';
+  const diff = Date.now() - new Date(iso).getTime();
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + 'm ago';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + 'h ago';
+  return Math.floor(h / 24) + 'd ago';
+}
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+let authMode = 'signin'; // 'signin' | 'signup'
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isSignup = mode === 'signup';
+  $('name-field').style.display = isSignup ? 'block' : 'none';
+  $('demo-section').style.display = isSignup ? 'none' : 'block';
+  $('signup-hint').style.display = 'none';
+  $('login-btn').textContent = isSignup ? 'Create Account' : 'Sign In';
+  $('login-sub').textContent = isSignup ? 'Create your account' : 'AI-powered portfolio assistant';
+  $('mode-switch').textContent = isSignup ? 'Already have an account? Sign in' : 'New here? Create an account';
+  $('login-err').textContent = '';
+  if (isSignup) $('ln').focus(); else $('lu').focus();
+}
+
+$('mode-switch').addEventListener('click', () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin'));
+$('signup-switch').addEventListener('click', () => setAuthMode('signup'));
+
+async function doLogin(username, password) {
+  $('login-btn').disabled = true;
+  $('login-err').textContent = '';
+  try {
+    if (authMode === 'signup') {
+      const displayName = ($('ln').value || '').trim() || username;
+      const r = await fetch('/api/register', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({username, password, name: displayName})
+      });
+      const d = await r.json();
+      if (d.success) {
+        token = d.token; currentUser = d.user;
+        sessionStorage.setItem('fc_token', token);
+        sessionStorage.setItem('fc_user', JSON.stringify(currentUser));
+        showApp();
+      } else {
+        $('login-err').textContent = d.error || 'Registration failed.';
+      }
+      return;
+    }
+    const r = await fetch('/api/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username, password})
+    });
+    const d = await r.json();
+    if (d.success) {
+      token = d.token; currentUser = d.user;
+      sessionStorage.setItem('fc_token', token);
+      sessionStorage.setItem('fc_user', JSON.stringify(currentUser));
+      showApp();
+    } else {
+      $('login-err').textContent = d.error || 'Login failed.';
+      if (d.not_found) { $('signup-hint').style.display = 'block'; }
+    }
+  } catch { $('login-err').textContent = 'Server error — is the server running?'; }
+  finally { $('login-btn').disabled = false; }
+}
+
+function logout() {
+  token = null; currentUser = null; sessionId = null; currentConvId = null; convCache = [];
+  sessionStorage.clear();
+  stopAudio();
+  $('app').style.display = 'none';
+  $('login-screen').style.display = 'flex';
+  $('lu').value = ''; $('lp').value = ''; $('login-err').textContent = '';
+  clearMessages();
+}
+
+async function showApp() {
+  $('login-screen').style.display = 'none';
+  try {
+    const r = await fetch('/api/alpaca-status', {headers:{'Authorization':`Bearer ${token}`}});
+    const d = await r.json();
+    if (!d.connected) { $('alpaca-modal').style.display = 'flex'; return; }
+  } catch {}
+  _launchChat();
+}
+
+async function _launchChat() {
+  $('alpaca-modal').style.display = 'none';
+  $('app').style.display = 'flex';
+  $('h-user').textContent = currentUser.name;
+  $('h-role').textContent = currentUser.role;
+
+  await loadConversations();
+
+  // Resume last active conversation or start fresh
+  const lastId = localStorage.getItem(`fc_lastconv_${currentUser.username}`);
+  const last = lastId && convCache.find(c => c.id === lastId);
+  if (last) {
+    await switchConversation(last.id);
+  } else if (convCache.length > 0) {
+    await switchConversation(convCache[0].id);
+  } else {
+    await newChat();
+  }
+
+  // Memory count badge
+  try {
+    const mr = await fetch('/api/memory', {headers:{Authorization:`Bearer ${token}`}});
+    const md = await mr.json();
+    $('mem-badge').textContent = `🧠 ${md.memories.length} memories`;
+  } catch {}
+}
+
+function skipAlpaca() { $('alpaca-modal').style.display = 'none'; _launchChat(); }
+
+$('alp-connect-btn').addEventListener('click', async () => {
+  const key = $('alp-key').value.trim();
+  const secret = $('alp-secret').value.trim();
+  $('alp-err').textContent = '';
+  $('alp-connect-btn').disabled = true;
+  $('alp-connect-btn').textContent = 'Connecting…';
+  try {
+    const r = await fetch('/api/connect-alpaca', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({api_key:key, api_secret:secret})
+    });
+    const d = await r.json();
+    if (d.success) {
+      _launchChat();
+      addBubble(`✓ Alpaca connected! Paper portfolio value: $${d.portfolio_value.toLocaleString('en-US',{maximumFractionDigits:0})}`, 'sys');
+    } else { $('alp-err').textContent = d.error || 'Connection failed.'; }
+  } catch { $('alp-err').textContent = 'Server error.'; }
+  finally { $('alp-connect-btn').disabled = false; $('alp-connect-btn').textContent = 'Connect Alpaca'; }
+});
+
+// ── Conversations ─────────────────────────────────────────────────────────────
+async function loadConversations() {
+  try {
+    const r = await fetch('/api/conversations', {headers:{Authorization:`Bearer ${token}`}});
+    const d = await r.json();
+    convCache = d.conversations || [];
+    renderSidebar();
+  } catch {}
+}
+
+function renderSidebar() {
+  const list = $('conv-list');
+  list.innerHTML = '';
+  if (convCache.length === 0) {
+    list.innerHTML = '<div style="padding:16px 10px;font-size:11px;color:var(--dim);text-align:center">No conversations yet</div>';
+    return;
+  }
+  for (const c of convCache) {
+    const item = document.createElement('div');
+    item.className = 'conv-item' + (c.id === currentConvId ? ' active' : '');
+    item.innerHTML = `
+      <div class="conv-item-text">
+        <div class="conv-title">${escHtml(c.title)}</div>
+        <div class="conv-time">${timeAgo(c.updated_at)}</div>
+      </div>
+      <button class="conv-del" data-id="${c.id}" title="Delete">✕</button>
+    `;
+    item.querySelector('.conv-del').addEventListener('click', e => {
+      e.stopPropagation();
+      deleteConv(c.id);
+    });
+    item.addEventListener('click', () => switchConversation(c.id));
+    list.appendChild(item);
+  }
+}
+
+async function newChat() {
+  try {
+    const r = await fetch('/api/conversations', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`},
+      body: JSON.stringify({title:'New Chat'})
+    });
+    const d = await r.json();
+    currentConvId = d.conversation.id;
+    sessionId = d.conversation.session_id;
+    localStorage.setItem(`fc_lastconv_${currentUser.username}`, currentConvId);
+    clearMessages();
+    showWelcome();
+    $('h-conv-title').textContent = 'New Chat';
+    await loadConversations();
+  } catch {}
+}
+
+async function switchConversation(cid) {
+  try {
+    const r = await fetch(`/api/conversations/${cid}`, {headers:{Authorization:`Bearer ${token}`}});
+    if (!r.ok) return;
+    const {conversation: c} = await r.json();
+    currentConvId = c.id;
+    sessionId = c.session_id;
+    localStorage.setItem(`fc_lastconv_${currentUser.username}`, currentConvId);
+    clearMessages();
+    if (c.messages.length === 0) {
+      showWelcome();
+    } else {
+      for (const m of c.messages) addBubble(m.text, m.role, false);
+    }
+    $('h-conv-title').textContent = c.title;
+    renderSidebar();
+  } catch {}
+}
+
+async function deleteConv(cid) {
+  const wasActive = cid === currentConvId;
+  try {
+    await fetch(`/api/conversations/${cid}`, {method:'DELETE', headers:{Authorization:`Bearer ${token}`}});
+    if (wasActive) currentConvId = null;
+    await loadConversations();
+    if (convCache.length === 0) {
+      await newChat();
+    } else if (wasActive) {
+      await switchConversation(convCache[0].id);
+    }
+  } catch {}
+}
+
+async function saveMessages(userText, botText) {
+  if (!currentConvId) return;
+  try {
+    await fetch(`/api/conversations/${currentConvId}/messages`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json', Authorization:`Bearer ${token}`},
+      body: JSON.stringify({messages:[{role:'user',text:userText},{role:'bot',text:botText}]})
+    });
+    await loadConversations();
+    const c = convCache.find(x => x.id === currentConvId);
+    if (c) $('h-conv-title').textContent = c.title;
+  } catch {}
+}
+
+// ── Mode toggle ───────────────────────────────────────────────────────────────
+function setMode(mode) {
+  currentMode = mode;
+  $('mode-chat').classList.toggle('active', mode === 'chat');
+  $('mode-voice').classList.toggle('active', mode === 'voice');
+  $('text-row').style.display = mode === 'chat' ? 'flex' : 'none';
+  $('voice-panel').style.display = mode === 'voice' ? 'flex' : 'none';
+}
+
+// ── Chat helpers ──────────────────────────────────────────────────────────────
+const msgs = () => $('messages');
+
+function clearMessages() { msgs().innerHTML = ''; }
+
+function showWelcome() {
+  addBubble('Ask about your portfolio, get stock quotes, place trades, or say "I need $5k for a trip — what should I sell?"', 'sys', false);
+}
+
+function addBubble(text, who, animate=true) {
+  const row = document.createElement('div');
+  row.className = `row ${who}`;
+  if (!animate) row.style.animation = 'none';
+  if (who !== 'sys') {
+    const av = document.createElement('div');
+    av.className = 'av';
+    av.textContent = who === 'bot' ? '🤖' : '👤';
+    row.appendChild(av);
+  }
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  bub.textContent = text;
+  row.appendChild(bub);
+
+  if (who === 'bot' && text.toLowerCase().includes('say yes to confirm')) {
+    const cr = document.createElement('div');
+    cr.className = 'confirm-row';
+    const yes = document.createElement('button');
+    yes.className = 'confirm-btn confirm-yes'; yes.textContent = '✓ Yes, confirm';
+    yes.onclick = () => { cr.remove(); sendMessage('yes'); };
+    const no = document.createElement('button');
+    no.className = 'confirm-btn confirm-no'; no.textContent = '✕ Cancel';
+    no.onclick = () => { cr.remove(); sendMessage('no'); };
+    cr.appendChild(yes); cr.appendChild(no);
+    row.appendChild(cr);
+  }
+
+  msgs().appendChild(row);
+  msgs().scrollTop = msgs().scrollHeight;
+  return row;
+}
+
+function addTyping() {
+  const row = document.createElement('div');
+  row.className = 'row bot';
+  const av = document.createElement('div'); av.className = 'av'; av.textContent = '🤖';
+  const bub = document.createElement('div'); bub.className = 'bubble';
+  bub.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+  row.appendChild(av); row.appendChild(bub);
+  msgs().appendChild(row);
+  msgs().scrollTop = msgs().scrollHeight;
+  return row;
+}
+
+function setStatus(text, on=false) {
+  $('status-bar').textContent = text;
+  $('status-bar').className = on ? 'on' : '';
+}
+
+// ── Send message ──────────────────────────────────────────────────────────────
+async function sendMessage(text) {
+  text = text.trim();
+  if (!text) return;
+  $('msg-input').value = '';
+  $('send-btn').disabled = true;
+  stopAudio();
+  addBubble(text, 'user');
+  const typing = addTyping();
+  setStatus('Thinking…', true);
+
+  try {
+    const r = await fetch('/api/chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({message:text, session_id:sessionId})
+    });
+    if (r.status === 401) { logout(); return; }
+    const d = await r.json();
+    typing.remove();
+    const reply = d.reply || 'Sorry, no response.';
+    addBubble(reply, 'bot');
+    setStatus('Speaking…', true);
+    saveMessages(text, reply);
+    await playReply(reply);
+  } catch {
+    typing.remove();
+    addBubble('Connection error.', 'sys');
+  } finally {
+    setStatus('');
+    $('send-btn').disabled = false;
+  }
+}
+
+// ── TTS playback ──────────────────────────────────────────────────────────────
+function stopAudio() {
+  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+}
+
+async function playReply(text) {
+  try {
+    const r = await fetch('/api/speak', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+      body: JSON.stringify({text})
+    });
+    if (!r.ok) return;
+    const blob = await r.blob();
+    if (!blob.size) return;
+    const url = URL.createObjectURL(blob);
+    currentAudio = new Audio(url);
+    $('mic-main') && ($('mic-main').textContent = '🔊');
+    $('mic-main') && ($('mic-main').className = 'speaking');
+    await new Promise(res => {
+      currentAudio.onended = res;
+      currentAudio.onerror = res;
+      currentAudio.play().catch(res);
+    });
+    URL.revokeObjectURL(url);
+    currentAudio = null;
+    if (currentMode === 'voice') {
+      $('mic-main').textContent = '🎙️';
+      $('mic-main').className = '';
+      $('voice-hint').textContent = 'Tap to speak';
+    }
+  } catch {}
+}
+
+// ── Voice + VAD ───────────────────────────────────────────────────────────────
+const SILENCE_THRESHOLD = 8;
+const SILENCE_DURATION  = 1800;
+const MIN_RECORD_MS     = 800;
+
+$('mic-main').addEventListener('click', async () => {
+  if (isRecording) { stopRecording(); return; }
+  stopAudio();
+  await startRecording();
+});
+
+async function startRecording() {
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio:true}); }
+  catch { setStatus('Mic access denied.', true); setTimeout(()=>setStatus(''),2500); return; }
+
+  audioCtx = new AudioContext();
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 512;
+  audioCtx.createMediaStreamSource(stream).connect(analyser);
+
+  audioChunks = [];
+  mediaRecorder = new MediaRecorder(stream);
+  mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+  mediaRecorder.onstop = () => onRecordingStop(stream);
+  mediaRecorder.start();
+
+  isRecording = true;
+  $('mic-main').textContent = '⏹️';
+  $('mic-main').className = 'listening';
+  $('voice-hint').textContent = 'Listening… tap to stop';
+  $('vad-bar').style.display = 'block';
+  $('vad-transcript').textContent = '';
+
+  let silenceStart = null;
+  const recordStart = Date.now();
+  const buf = new Uint8Array(analyser.frequencyBinCount);
+
+  vadInterval = setInterval(() => {
+    analyser.getByteFrequencyData(buf);
+    const avg = buf.reduce((a,b)=>a+b,0) / buf.length;
+    $('vad-fill').style.width = Math.min(100, (avg/40)*100) + '%';
+    if (avg < SILENCE_THRESHOLD) {
+      if (!silenceStart) silenceStart = Date.now();
+      else if (Date.now()-silenceStart > SILENCE_DURATION && Date.now()-recordStart > MIN_RECORD_MS) stopRecording();
+    } else { silenceStart = null; }
+  }, 80);
+}
+
+function stopRecording() {
+  if (!isRecording) return;
+  isRecording = false;
+  clearInterval(vadInterval);
+  $('vad-bar').style.display = 'none';
+  $('vad-fill').style.width = '0%';
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  if (audioCtx) { audioCtx.close(); audioCtx = null; }
+}
+
+async function onRecordingStop(stream) {
+  stream.getTracks().forEach(t => t.stop());
+  $('mic-main').textContent = '⏳';
+  $('mic-main').className = 'processing';
+  $('voice-hint').textContent = 'Transcribing…';
+  setStatus('Transcribing…', true);
+
+  const blob = new Blob(audioChunks, {type: mediaRecorder.mimeType});
+  const form = new FormData();
+  form.append('audio', blob, 'recording.webm');
+
+  try {
+    const r = await fetch('/api/transcribe', {
+      method:'POST', headers:{'Authorization':`Bearer ${token}`}, body:form
+    });
+    if (r.status === 401) { logout(); return; }
+    const d = await r.json();
+    const text = d.transcript?.trim();
+    if (text) {
+      $('vad-transcript').textContent = `"${text}"`;
+      $('voice-hint').textContent = 'Sending…';
+      setStatus('');
+      await sendMessage(text);
+    } else {
+      $('voice-hint').textContent = 'No speech detected — try again';
+      setTimeout(()=>{ $('voice-hint').textContent='Tap to speak'; $('vad-transcript').textContent=''; },2500);
+      setStatus('');
+    }
+  } catch {
+    $('voice-hint').textContent = 'Error — try again';
+    setTimeout(()=>{ $('voice-hint').textContent='Tap to speak'; },2500);
+    setStatus('');
+  } finally {
+    if ($('mic-main').className !== 'speaking') {
+      $('mic-main').textContent = '🎙️';
+      $('mic-main').className = '';
+    }
+  }
+}
+
+// ── Input events ──────────────────────────────────────────────────────────────
+$('send-btn').addEventListener('click', () => sendMessage($('msg-input').value));
+$('msg-input').addEventListener('keydown', e => { if(e.key==='Enter') sendMessage($('msg-input').value); });
+$('login-btn').addEventListener('click', () => doLogin($('lu').value.trim(), $('lp').value));
+$('lp').addEventListener('keydown', e => { if(e.key==='Enter') doLogin($('lu').value.trim(), $('lp').value); });
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => doLogin(c.dataset.u, c.dataset.p));
+});
+
+// ── Restore session ───────────────────────────────────────────────────────────
+(function restore() {
+  const t = sessionStorage.getItem('fc_token');
+  const u = sessionStorage.getItem('fc_user');
+  if (t && u) {
+    try { token = t; currentUser = JSON.parse(u); showApp(); }
+    catch { sessionStorage.clear(); }
+  }
+})();
+</script>
+</body>
+</html>

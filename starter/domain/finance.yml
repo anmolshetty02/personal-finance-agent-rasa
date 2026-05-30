@@ -1,0 +1,171 @@
+version: "3.1"
+
+actions:
+  - action_portfolio_summary
+  - action_account_detail
+  - action_stock_quote
+  - action_stock_pnl
+  - action_manage_position_router
+  - action_cancel_orders
+  - action_ai_advisor
+  - action_sell_advisor
+  - action_preview_order
+
+slots:
+  portfolio_total_usd:
+    type: float
+    mappings:
+      - type: controlled
+  portfolio_breakdown:
+    type: text
+    mappings:
+      - type: controlled
+
+  account_name:
+    type: text
+    mappings:
+      - type: from_llm
+  account_found:
+    type: bool
+    mappings:
+      - type: controlled
+  account_detail:
+    type: text
+    mappings:
+      - type: controlled
+
+  quote_symbol:
+    type: text
+    mappings:
+      - type: from_llm
+  quote_found:
+    type: bool
+    mappings:
+      - type: controlled
+  quote_result:
+    type: text
+    mappings:
+      - type: controlled
+  quote_price:
+    type: float
+    mappings:
+      - type: controlled
+
+  pnl_symbol:
+    type: text
+    mappings:
+      - type: from_llm
+  pnl_found:
+    type: bool
+    mappings:
+      - type: controlled
+  pnl_result:
+    type: text
+    mappings:
+      - type: controlled
+
+  manage_symbol:
+    type: text
+    mappings:
+      - type: from_llm
+  manage_quantity:
+    type: float
+    mappings:
+      - type: from_llm
+  manage_account:
+    type: text
+    mappings:
+      - type: from_llm
+  manage_action:
+    type: categorical
+    values:
+      - add
+      - remove
+    mappings:
+      - type: from_llm
+  manage_success:
+    type: bool
+    mappings:
+      - type: controlled
+  manage_result:
+    type: text
+    mappings:
+      - type: controlled
+
+  advisor_response:
+    type: text
+    mappings:
+      - type: controlled
+
+  sell_recommendation:
+    type: text
+    mappings:
+      - type: controlled
+
+  cash_needed:
+    type: float
+    mappings:
+      - type: from_llm
+
+  manage_preview:
+    type: text
+    mappings:
+      - type: controlled
+
+  manage_confirmed:
+    type: bool
+    mappings:
+      - type: from_llm
+
+responses:
+  utter_portfolio_summary:
+    - text: "Your portfolio is worth ${portfolio_total_usd} across all accounts. {portfolio_breakdown}"
+
+  utter_ask_account_name:
+    - text: "Which account? I track US (TD Ameritrade), EU (IB EU), Asia (HSBC), and Crypto (Coinbase)."
+  utter_account_detail:
+    - text: "{account_detail}"
+  utter_account_not_found:
+    - text: "I didn't recognise that account. Try: US, EU, Asia, or Crypto."
+
+  utter_ask_quote_symbol:
+    - text: "Which stock or asset? Give me a ticker like AAPL, BTC-USD, or just say Apple."
+  utter_quote_result:
+    - text: "{quote_result}"
+  utter_quote_not_found:
+    - text: "{quote_result}"
+
+  utter_ask_pnl_symbol:
+    - text: "Which position should I pull up P&L for?"
+  utter_pnl_result:
+    - text: "{pnl_result}"
+  utter_pnl_not_found:
+    - text: "{pnl_result}"
+
+  utter_ask_manage_symbol:
+    - text: "Which ticker? (e.g. NVDA, Toyota, BTC)"
+  utter_ask_manage_action:
+    - text: "Are you adding or removing shares?"
+  utter_ask_manage_quantity:
+    - text: "How many shares or units?"
+  utter_ask_manage_account:
+    - text: "Which account — US, EU, Asia, or Crypto?"
+  utter_manage_success:
+    - text: "{manage_result}"
+  utter_manage_failure:
+    - text: "{manage_result}"
+
+  utter_advisor_response:
+    - text: "{advisor_response}"
+
+  utter_sell_recommendation:
+    - text: "{sell_recommendation}"
+
+  utter_ask_cash_needed:
+    - text: "How much cash do you need? Give me a dollar amount."
+
+  utter_ask_manage_confirmed:
+    - text: "{manage_preview}"
+
+  utter_order_cancelled:
+    - text: "Order cancelled. No trade was executed."

@@ -1,0 +1,20 @@
+flows:
+  stock_pnl:
+    description: >
+      Calculate the current profit or loss on a specific stock position.
+      Triggers for: "what's my P&L on Tesla", "how much am I up on Apple",
+      "am I making money on NVDA", "my Bitcoin profit", "TSLA gains".
+    steps:
+      - collect: pnl_symbol
+        description: "Ticker or company name to check P&L for, e.g. TSLA, Apple, Bitcoin."
+      - action: action_stock_pnl
+        next:
+          - if: slots.pnl_found
+            then:
+              - action: utter_pnl_result
+                next: wrap_up
+          - else:
+              - action: utter_pnl_not_found
+                next: wrap_up
+      - id: wrap_up
+        action: utter_can_do_something_else

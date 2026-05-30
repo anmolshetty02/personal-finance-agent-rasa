@@ -1,0 +1,33 @@
+flows:
+  manage_position:
+    description: >
+      Add or remove a stock position in a brokerage account. Triggers for:
+      "add 10 shares of NVDA to my US account", "buy 5 AAPL", "remove my
+      Toyota position", "sell all Tesla", "delete my BTC position".
+    steps:
+      - collect: manage_symbol
+        description: "The ticker or company name to add or remove, e.g. NVDA, Toyota, Bitcoin."
+      - collect: manage_action
+        description: "Whether to add or remove the position."
+      - collect: manage_quantity
+        description: "How many shares or units. Skip or say 'all' for a full removal."
+      - action: action_preview_order
+      - collect: manage_confirmed
+        description: "User confirms yes or no to proceed with the trade."
+        next:
+          - if: "not slots.manage_confirmed"
+            then:
+              - action: utter_order_cancelled
+                next: END
+          - else:
+              - action: action_manage_position_router
+                next:
+                  - if: slots.manage_success
+                    then:
+                      - action: utter_manage_success
+                        next: wrap_up
+                  - else:
+                      - action: utter_manage_failure
+                        next: wrap_up
+      - id: wrap_up
+        action: utter_can_do_something_else

@@ -1,0 +1,10 @@
+flows:
+  ai_advisor:
+    description: >
+      AI-powered portfolio advice using Claude. Triggers for: "what should I invest in",
+      "recommend some stocks", "what should I buy", "help me find good stocks",
+      "what should I sell for cash", "analyze my portfolio", "give me investment advice",
+      "what stocks have high returns", "long term investment ideas".
+    steps:
+      - action: action_ai_advisor
+      - action: utter_advisor_response

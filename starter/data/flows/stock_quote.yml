@@ -1,0 +1,20 @@
+flows:
+  stock_quote:
+    description: >
+      Look up the current live price of any stock, ETF, or crypto asset.
+      Triggers for: "what's Apple trading at", "TSLA price", "how much is
+      Bitcoin", "get me a quote for ASML", "what's NVDA at right now".
+    steps:
+      - collect: quote_symbol
+        description: "The ticker or company name to price, e.g. AAPL, Toyota, BTC-USD."
+      - action: action_stock_quote
+        next:
+          - if: slots.quote_found
+            then:
+              - action: utter_quote_result
+                next: wrap_up
+          - else:
+              - action: utter_quote_not_found
+                next: wrap_up
+      - id: wrap_up
+        action: utter_can_do_something_else

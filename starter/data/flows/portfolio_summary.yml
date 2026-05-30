@@ -1,0 +1,9 @@
+flows:
+  portfolio_summary:
+    description: >
+      Show the total value of the user's live brokerage portfolio across their
+      connected Alpaca trading accounts (US, EU, Asia, Crypto). Only triggers when
+      the user explicitly asks about their Alpaca accounts or live brokerage balance.
+    steps:
+      - action: action_portfolio_summary
+      - action: utter_portfolio_summary

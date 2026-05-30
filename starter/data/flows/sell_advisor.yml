@@ -1,0 +1,11 @@
+flows:
+  sell_advisor:
+    description: >
+      Recommend which stocks to sell to raise a specific amount of cash.
+      Triggers for: "what should I sell for cash", "I need $5000 cash what should I sell",
+      "help me liquidate", "I need money for a trip what to sell", "raise cash from portfolio".
+    steps:
+      - collect: cash_needed
+        description: "Dollar amount of cash the user needs to raise."
+      - action: action_sell_advisor
+      - action: utter_sell_recommendation

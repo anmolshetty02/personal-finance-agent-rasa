@@ -1,0 +1,19 @@
+flows:
+  cancel_order:
+    description: >
+      Cancel a specific pending order by ticker symbol. Triggers for: "cancel my AAPL order",
+      "cancel that Apple trade", "never mind the Tesla buy", "drop my NVDA order".
+    steps:
+      - collect: manage_symbol
+        description: "Which ticker's pending order to cancel, e.g. AAPL, Tesla, TSLA."
+      - action: action_cancel_orders
+        next:
+          - if: slots.manage_success
+            then:
+              - action: utter_manage_success
+                next: wrap_up
+          - else:
+              - action: utter_manage_failure
+                next: wrap_up
+      - id: wrap_up
+        action: utter_can_do_something_else
